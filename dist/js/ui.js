@@ -1,5 +1,11 @@
 import icons from './icons.js'
-import * as data from '../data/curriculum.js'
+import * as course from '../data/curriculum.js'
+import {buildTransactions,withTransactions} from '../data/transactions.js'
+const transactions=buildTransactions(course.exercises)
+const data={...course,transactions,
+ questions:[...course.questions,...transactions.flatMap(t=>[t.pick,t.write])],
+ exams:withTransactions(course.exams,transactions)
+}
 import {skills,names,levels,restore,key,fresh,normal,record} from './progress.js'
 export {data,skills,names,levels,normal}
 export const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)]

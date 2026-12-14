@@ -16,6 +16,7 @@ function book(id){
  const c=chapters.find(i=>i.id===+id)
  if(c)return page('Chương '+c.id+' · '+c.title,'PDF tr. '+c.pages,link('Tất cả chương','book','btn'))+
  `<section class="box"><div>${chLessons(c).map(lessonRow).join('')}</div><div class="row">${link('Câu hỏi cuối chương','quiz/book/'+c.id,'btn primary','list-checks')}${link('Luyện 5 câu','quiz/short/'+c.id,'btn')+link('Ôn theo chương','quiz/chapter/'+c.id,'btn')}</div></section>`+
+ ([3,4].includes(c.id)?link('Luyện Trigger và Transaction','transactions','btn soft','refresh-cw'):'')+
  ([1,3,4,5].includes(c.id)?simCards(c.id):'')
  return page('Giáo trình','Cơ sở dữ liệu II · ThS. Nguyễn Thị Hà Quyên · 06/2026',link('Phụ lục hàm','fn','btn','square-function'))+
  `<section class="box"><h2>Sáu chương học phần</h2><div>${chapters.map(ch=>{const items=chLessons(ch);return rowLink('book/'+ch.id,'Chương '+ch.id+'. '+ch.title,'PDF tr. '+ch.pages+' · '+items.length+' bài học','book-open',badge(items.filter(studied).length+'/'+items.length+' đã ôn'))}).join('')}</div></section>
@@ -57,7 +58,7 @@ function academy(k){
  const group=lessons.filter(i=>i.skill===k)
  return page((k==='insert'?'INSERT':skills[k])+' Academy','Lý thuyết, phân tích đề và thực hành T-SQL',link('Ôn nhanh','quick/'+k,'btn primary','timer')+link('Luyện cú pháp','syntax/'+k,'btn','braces'))+
  `<section class="box"><div class="between"><h2>Cách phân tích đề</h2>${topic(k)}</div><div class="flow">${topics[k].map((v,i)=>`<div><small>Bước ${i+1}</small><strong>${v}</strong></div>`).join('')}</div>
- <div class="row">${link('Trắc nghiệm','quiz/skill/'+k,'btn','list-checks')}${link('Viết SQL','practice/'+k,'btn','square-terminal')}${link('So sánh công cụ','compare','btn') }${k==='trigger'?link('Thử bảng ảo','sim/trigger','btn soft','zap'):''}</div></section>
+ <div class="row">${link('Trắc nghiệm','quiz/skill/'+k,'btn','list-checks')}${link('Viết SQL','practice/'+k,'btn','square-terminal')}${link('So sánh công cụ','compare','btn') }${k==='trigger'?link('Trigger và Transaction','transactions','btn soft','refresh-cw')+link('Thử bảng ảo','sim/trigger','btn soft','zap'):''}</div></section>
  <section class="box"><h2>Bài học chuyên đề</h2><div>${group.map(lessonRow).join('')}</div></section>`+
  (k==='insert'?`<h2>Lỗi cần nhận diện</h2><div class="stack tight">${insertErrors.map(i=>details(i.title,block(i.wrong,'Câu lệnh cần sửa')+note(i.cause,'bad')+note(i.fix)+block(i.correct,'Cách viết đề xuất'))).join('')}</div>`:'')+
  practice(k,P.opt.level,true)

@@ -37,6 +37,7 @@ export function dashboard(){
  <div class="between"><h2>Chuyên đề trọng tâm</h2>${link('So sánh nhanh','compare','text','columns-2')}</div>
  <div class="quart">${names.slice(0,4).map((k,i)=>`<a class="box academy t${i}" href="#academy/${k}"><div class="between">${topic(k)}<span>${a[i]}%</span></div><div><h3>${skills[k]}</h3><p class="sub">${data.exercises.filter(e=>e.skill===k).length} bài thực hành</p></div>${meter(a[i])}</a>`).join('')}</div>
  <div class="home"><section class="box"><div class="between"><h2>Ôn tập hôm nay</h2>${link('Lộ trình','plan','text')}</div><div>
+ ${rowLink('transactions','Trigger và Transaction','20 tình huống · Chọn cách mở và viết giao dịch','refresh-cw')}
  ${rowLink('quick','Ôn nhanh 4 chuyên đề','Thử 12 tình huống có giải thích','timer')}
  ${rowLink('syntax','Tập viết T-SQL','Từ điền từ khóa đến tự viết và bấm giờ','braces')}
  ${rowLink(last?'report/'+last.at:'exams',last?'Đề gần nhất: '+last.title:'Thử sức với đề mẫu',last?date(last.at)+' · '+scoreText(last):data.exams.length+' đề tự luyện có bấm giờ','clipboard-list',badge('Đề thi'))}

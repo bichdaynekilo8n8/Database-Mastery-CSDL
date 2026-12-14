@@ -2,6 +2,14 @@
 
 Ứng dụng tiếng Việt để ôn học phần 5505128, dựa trên giáo trình tháng 06/2026 của ThS. Nguyễn Thị Hà Quyên, Trường Đại học Sư phạm Kỹ thuật, Đại học Đà Nẵng. **Chỉ dùng cho học tập cá nhân.** Gói này không kèm bản PDF nội bộ. Bài giảng có dẫn trang; ví dụ bổ sung, bài tập và đề luyện không phải đề thi chính thức.
 
+## Trigger và Transaction
+
+[Học 20 tình huống trên GitHub Pages](https://bichdaynekilo8n8.github.io/Database-Mastery-CSDL/#transactions). Chọn tình huống, thử viết Trigger, chọn chế độ giao dịch rồi viết đoạn T-SQL gọi Trigger. Mỗi lời giải giải thích cả phần dữ liệu được giữ và phần bị hoàn tác. Các ví dụ giả định phiên riêng, ban đầu không có giao dịch và IMPLICIT_TRANSACTIONS đang tắt.
+
+- Đề mẫu mới gồm 6 câu trên thang 10. Trigger chiếm 3 điểm, Transaction 2 điểm. Đây là phân bổ để luyện tập. Bài đã nộp giữ nguyên cấu trúc cũ.
+- Chọn **Thi 2 câu này** để làm riêng cặp Trigger và Transaction, mỗi câu 5 điểm. Câu chọn chế độ được chấm theo đáp án. Bài viết Transaction tự đối chiếu theo 4 tiêu chí.
+- Trong SQL Server, [Trigger DML](https://learn.microsoft.com/en-us/sql/relational-databases/triggers/dml-triggers) nằm trong giao dịch của lệnh gọi. [IMPLICIT_TRANSACTIONS ON](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-implicit-transactions-transact-sql) tự mở giao dịch cho DML khi chưa có giao dịch, cần chủ động kết thúc. Bài yêu cầu tự xác nhận từng lệnh dùng autocommit.
+
 ## Ôn nhanh trong một phiên ngắn
 
 1. Mở **Ôn nhanh** và chọn Trigger, Function, Procedure hoặc INSERT INTO. Mỗi chuyên đề có 3 tình huống. Đổi đầu vào, đoán kết quả rồi đọc giải thích. Đây là ví dụ có đáp án soạn sẵn.
