@@ -2,13 +2,13 @@ import {$,$$,P,E,data,find,url,icon,button,link,solo,index,topics,names,skills,r
 import {today,clock} from './progress.js'
 import {dashboard,stats,errors,settings,plan,mountDash,dashAction} from './dashboard.js'
 const nav=[
- ['home','Trang chủ','house'],['quick','Ôn nhanh','timer'],['book','Giáo trình','book-open'],['topics','Chuyên đề'],
+ ['home','Trang chủ','house'],['ntbb','NTBB_5106','database'],['quick','Ôn nhanh','timer'],['book','Giáo trình','book-open'],['topics','Chuyên đề'],
  ...names.slice(0,4).map((k,i)=>['academy/'+k,(k==='insert'?'INSERT':skills[k])+' Academy',topics[i]]),
  ['transactions','Trigger và Transaction','refresh-cw'],
  ['practice','Luyện tập'],['lab','SQL Playground','square-terminal'],['syntax','Luyện cú pháp','braces'],['cards','Flashcard','gallery-vertical-end'],['quiz','Ngân hàng câu hỏi','list-checks'],['exams','Luyện đề','clipboard-list'],
  ['personal','Cá nhân'],['errors','Sổ lỗi sai','notebook-pen'],['sheet','Cheat Sheet','notebook-tabs'],['stats','Thống kê','chart-column']
 ]
-const groups={transactions:['transactions'],quick:['quick'],learn:['book','lesson','academy','practice','sheet','fn','compare'],sim:['sim'],train:['cards','quiz','syntax'],lab:['lab'],exam:['exams','take','report']}
+const groups={ntbb:['ntbb'],transactions:['transactions'],quick:['quick'],learn:['book','lesson','academy','practice','sheet','fn','compare'],sim:['sim'],train:['cards','quiz','syntax'],lab:['lab'],exam:['exams','take','report']}
 let plugin,serial=0,lock=false,active=Date.now()
 function shell(a,b){
  document.documentElement.dataset.theme=P.opt.theme
