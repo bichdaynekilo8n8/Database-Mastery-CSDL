@@ -12,7 +12,7 @@ function pool(){
 }
 export function assemble(options,weights,count){
  const groups=weights.map(({k,weight})=>({k,weight,n:0,items:shuffled((k==='general'?questions.filter(q=>!['essay','sql','match','order'].includes(q.type)):exercises.filter(q=>q.skill===k)).filter(q=>!options.level||q.level===options.level))}))
- if(!groups.length||count<groups.length||groups.some(g=>!g.items.length)||groups.reduce((s,g)=>g.items.length+s,0)<count)return null
+ if(!Number.isInteger(count)||count>15||!groups.length||count<groups.length||groups.some(g=>!g.items.length)||groups.reduce((s,g)=>g.items.length+s,0)<count)return null
  const list=[]
  for(let i=0;i<count;i++){
    const g=i<groups.length?groups[i]:groups.filter(o=>o.items.length).sort((a,b)=>b.weight/(b.n+1)-a.weight/(a.n+1))[0]
@@ -116,7 +116,7 @@ export async function finish(auto=false){
  P.exam=null;P.reports.unshift(r);P.reports=P.reports.slice(0,20)
  for(const i of r.items){const q=find(i.id)
  if(blank(i.a))done(i,0,'Để trống',q.explanation,false)
- else if(!q.solution){const score=evaluate(q,i.a);if(score!==null)done(i,+score,'Theo đáp án',q.explanation,false)}
+ else if(!q.solution){const score=evaluate(q,i.a);if(score!==null)done(i,+score,'Theo đáp án',q.explanation,!!(r.hint&&q.hint))}
  }
  save();route('report',r.at)
  if(!r.imported&&localOnly()&&P.opt.mode!=='manual'&&r.items.some(i=>find(i.id).solution&&i.score==null))await markSQL(r)
@@ -130,8 +130,13 @@ export function mount(a){
  }
  if(a!=='take'||!P.exam)return
  const ex=P.exam,i=ex.items[ex.n],q=find(i.id),el=$('#exam-input')
- const commit=s=>{if(Date.now()>=ex.end||P.exam!==ex)return;i.a=s;save()}
- if(q.solution)editor=createEditor($('textarea',el),schemas.find(m=>m.id===q.schema),i.a||'',s=>commit(s.slice(0,16000)))
+ const commit=s=>{
+  if(Date.now()>=ex.end||P.exam!==ex)return
+  i.a=s;save()
+  const meter=$('#main progress')
+  if(meter)meter.value=100*ex.items.filter(item=>!blank(item.a)).length/ex.items.length
+ }
+ if(q.solution)editor=createEditor($('textarea',el),schemas.find(m=>m.id===q.schema),i.a||'',s=>{if(s.length>16000)toast('Bài vượt 16.000 ký tự. Chỉ lưu 16.000 ký tự đầu tiên.');commit(s.slice(0,16000))})
  else el.oninput=()=>commit(readAnswer(q,el))
  tick()
 }

@@ -17,9 +17,19 @@ export function restore(raw){
  if(!Array.isArray(s.weights)||s.weights.length!==5||s.weights.some(n=>!Number.isInteger(n)||n<0||n>100)||s.weights.reduce((x,y)=>x+y,0)!==100)throw Error('Tổng tỷ trọng phải bằng 100%.')
  for(const k in defaults)if(typeof defaults[k]!==typeof s[k])throw Error('Cấu hình bị lỗi: '+k)
  for(const [k,max] of Object.entries({level:3,scale:24,count:100,min:180,pass:100,exam:120,repeats:9,plan:7}))if(!Number.isInteger(s[k])||s[k]<0||s[k]>max)throw Error('Giá trị ngoài giới hạn: '+k)
- if((s.priority&&!names.includes(s.priority))||!['dark','light'].includes(s.theme)||!['Inter','Arial','system-ui'].includes(s.font)||s.scale<14||s.min<1||s.count<1||!['mix','linear','random'].includes(s.order)||!['both','manual','server'].includes(s.mode))throw Error('Cấu hình không hợp lệ.')
+ if((s.priority&&!names.includes(s.priority))||!['dark','light'].includes(s.theme)||!['Inter','Arial','system-ui'].includes(s.font)||s.scale<14||s.pass<1||s.repeats<1||![30,45,60,90,120].includes(s.exam)||s.min<1||s.count<1||!['mix','linear','random'].includes(s.order)||!['both','manual','server'].includes(s.mode))throw Error('Cấu hình không hợp lệ.')
  if(o.events.some(v=>!v||!names.includes(v.skill)||!Number.isFinite(v.at)||!Number.isFinite(v.score)||v.score<0||v.score>1)||o.errors.some(v=>!v||typeof v.id!=='string'||!Number.isInteger(v.left))||o.reports.some(v=>!v||!Array.isArray(v.items)||!Number.isFinite(v.at)))throw Error('Lịch sử học không hợp lệ.')
  if(Object.values(o.cards).some(v=>!v||!Number.isFinite(v.due))||Object.values(o.time).some(v=>!Number.isFinite(v)))throw Error('Lịch ôn không hợp lệ.')
+ for(const session of [o.quiz,o.study]){
+   if(!session)continue
+   if(!Array.isArray(session.ids)||session.ids.some(id=>typeof id!=='string')||!Number.isInteger(session.n)||session.n<0||session.n>session.ids.length)throw Error('Phiên học không hợp lệ.')
+ }
+ if(o.quiz){
+  const q=o.quiz
+  const results=q.results??[]
+  if(!Array.isArray(results)||results.some(v=>v!==0&&v!==1)||results.length<q.n||results.length>Math.min(q.n+1,q.ids.length)||q.answers!=null&&!Array.isArray(q.answers))throw Error('Kết quả phiên học không hợp lệ.')
+ }
+ if(Object.values(o.drafts).some(v=>typeof v!=='string')||Object.values(o.recall).some(v=>!v||typeof v!=='object')||o.history.some(v=>!v||typeof v.code!=='string')||o.bookmarks.some(id=>typeof id!=='string'))throw Error('Dữ liệu học không hợp lệ.')
  if(o.exam){
   const x=o.exam
   if(!Array.isArray(x.items)||!x.items.length||!Number.isInteger(x.n)||!x.items[x.n]||!Number.isFinite(x.start))throw Error('Phiên thi không hợp lệ.')
@@ -71,10 +81,10 @@ export function record(p,item,score,answer,expected,why,kind='quiz',assisted=fal
  }
 }
 export function adaptive(p,pool,count=p.opt.count){
- const wrong=id=>p.errors.some(e=>e.id===id&&e.left>0)
- const prior=new Set(p.events.filter(e=>e.score===1).map(e=>e.id))
+ const open=new Set(p.errors.filter(e=>e.left>0).map(e=>e.id))
+ const prior=new Set(p.events.filter(e=>e.score===1&&!e.assisted).map(e=>e.id))
  const scores=masteries(p),q=names.map((k,i)=>({i,k,items:shuffled(pool.filter(x=>x.skill===k)).sort((a,b)=>rank(b)-rank(a)),w:(p.opt.weights[i]||0)*(1+(100-scores[i])/100)*(p.opt.priority===k?1.75:1),n:0}))
- function rank(x){return (wrong(x.id)?3:0)+(prior.has(x.id)?-1:0)+(x.level===p.opt.level?1:0)}
+ function rank(x){return (open.has(x.id)?3:0)+(prior.has(x.id)?-1:0)+(x.level===p.opt.level?1:0)}
  const out=[]
  while(out.length<count){
    const chosen=q.filter(x=>x.items.length).sort((a,b)=>b.w/(1+b.n)-a.w/(1+a.n))[0]
@@ -84,7 +94,7 @@ export function adaptive(p,pool,count=p.opt.count){
  return out
 }
 export function evaluate(q,answer){
- const norm=x=>String(x??'').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ').replace(/;$/,'')
+ const norm=x=>String(x??'').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ').replace(/;$/,'').trimEnd()
  if(['essay','sql'].includes(q.type))return null
  if(q.type==='multi')return Array.isArray(answer)&&JSON.stringify([...answer].sort())===JSON.stringify([...q.answer].sort())
  if(['match','order'].includes(q.type))return Array.isArray(answer)&&JSON.stringify(answer)===JSON.stringify(q.answer)

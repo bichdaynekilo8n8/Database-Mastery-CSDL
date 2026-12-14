@@ -15,13 +15,14 @@ function chLessons(c){return lessons.filter(l=>l.chapter===c.id)}
 function book(id){
  const c=chapters.find(i=>i.id===+id)
  if(c)return page('Chương '+c.id+' · '+c.title,'PDF tr. '+c.pages,link('Tất cả chương','book','btn'))+
- `<section class="box"><div>${chLessons(c).map(lessonRow).join('')}</div><div class="row">${link('Câu hỏi cuối chương','quiz/book/'+c.id,'btn primary','list-checks')}${link('Ôn theo chương','quiz/chapter/'+c.id,'btn')}</div></section>`+
+ `<section class="box"><div>${chLessons(c).map(lessonRow).join('')}</div><div class="row">${link('Câu hỏi cuối chương','quiz/book/'+c.id,'btn primary','list-checks')}${link('Luyện 5 câu','quiz/short/'+c.id,'btn')+link('Ôn theo chương','quiz/chapter/'+c.id,'btn')}</div></section>`+
  ([1,3,4,5].includes(c.id)?simCards(c.id):'')
  return page('Giáo trình','Cơ sở dữ liệu II · ThS. Nguyễn Thị Hà Quyên · 06/2026',link('Phụ lục hàm','fn','btn','square-function'))+
  `<section class="box"><h2>Sáu chương học phần</h2><div>${chapters.map(ch=>{const items=chLessons(ch);return rowLink('book/'+ch.id,'Chương '+ch.id+'. '+ch.title,'PDF tr. '+ch.pages+' · '+items.length+' bài học','book-open',badge(items.filter(studied).length+'/'+items.length+' đã ôn'))}).join('')}</div></section>
  <h2>Hiểu bằng thao tác</h2>`+simCards()+note('Kiến thức giáo trình được diễn giải có dẫn trang PDF. Bài tập, mô phỏng, mẹo nhớ và lời giải là phần hỗ trợ ôn tập cá nhân, không phải đề chính thức.')
 }
 function simCards(ch){return `<div class="grid">${[[1,'architecture','Đường đi truy vấn','Từ SSMS đến tệp dữ liệu','server'],[3,'trigger','INSERTED và DELETED','Theo dấu thay đổi của nhiều dòng','zap'],[4,'transaction','Transaction','Thử COMMIT hoặc ROLLBACK','rotate-ccw'],[5,'sessions','Tương tranh','Theo dõi hai phiên làm việc','columns-2']].filter(i=>!ch||i[0]===ch).map(([_,s,t,d,k])=>card(t,d,'sim/'+s,k)).join('')}</div>`}
+const markButtons=()=>button('Chưa nhớ','mark:0','rotate-ccw')+button('Đã tự trả lời đúng','mark:1','check')
 function lesson(l){
  if(!l?.concept)return
  P.last=l.id;save()
@@ -38,9 +39,9 @@ function lesson(l){
  <div class="row">${link('Mở SQL Playground','lab','btn','square-terminal')}${topics[k]?link('Bài thực hành','practice/'+k,'btn'):''}</div></section>
  ${[1,3,4,5].includes(l.chapter)?simCards(l.chapter):''}
  <section class="box"><h2>Tự nhớ lại</h2><p>${E(l.task)}</p><h3>${E(l.check)}</h3>
- <textarea id="recall" data-id="${E(l.id)}" aria-label="Câu trả lời" placeholder="Không nhìn lại bài, thử viết cách cậu hiểu…">${E(recall.text)}</textarea>
+ <textarea id="recall" data-id="${E(l.id)}" aria-label="Câu trả lời" maxlength="5000" placeholder="Không nhìn lại bài, thử viết cách bạn hiểu…">${E(recall.text)}</textarea>
  <div>${button('Đối chiếu đáp án','reveal','eye','primary')}</div>
- <div class="stack" id="answer" ${recall.marked?'':'hidden'}>${note(l.answer,'highlight')}<div class="row">${button('Chưa nhớ','mark:0','rotate-ccw')}${button('Đã tự trả lời đúng','mark:1','check')}</div>${recall.marked?badge('Đã tự đối chiếu','ok'):''}</div>
+ <div class="stack" id="answer" ${recall.marked&&!recall.editing?'':'hidden'}>${note(l.answer,'highlight')}<div class="row">${recall.marked&&!recall.editing?button('Tự trả lời lại','again','rotate-ccw'):markButtons()}</div>${recall.marked?badge('Đã tự đối chiếu','ok'):''}</div>
  </section>
  <div class="between">${prev?link('Bài trước',url(prev),'btn'):''}${link('Kiểm tra chương','quiz/chapter/'+l.chapter,'btn')}${next?link('Bài tiếp theo',url(next),'btn primary'):link('Phụ lục','fn','btn primary')}</div></div>`
 }
@@ -54,7 +55,7 @@ function practice(k='all',difficulty=P.opt.level,compact=false){
 function academy(k){
  if(!Object.hasOwn(topics,k))return
  const group=lessons.filter(i=>i.skill===k)
- return page((k==='insert'?'INSERT':skills[k])+' Academy','Lý thuyết, phân tích đề và thực hành T-SQL',link('Luyện cú pháp','syntax/'+k,'btn primary','braces'))+
+ return page((k==='insert'?'INSERT':skills[k])+' Academy','Lý thuyết, phân tích đề và thực hành T-SQL',link('Ôn nhanh','quick/'+k,'btn primary','timer')+link('Luyện cú pháp','syntax/'+k,'btn','braces'))+
  `<section class="box"><div class="between"><h2>Cách phân tích đề</h2>${topic(k)}</div><div class="flow">${topics[k].map((v,i)=>`<div><small>Bước ${i+1}</small><strong>${v}</strong></div>`).join('')}</div>
  <div class="row">${link('Trắc nghiệm','quiz/skill/'+k,'btn','list-checks')}${link('Viết SQL','practice/'+k,'btn','square-terminal')}${link('So sánh công cụ','compare','btn') }${k==='trigger'?link('Thử bảng ảo','sim/trigger','btn soft','zap'):''}</div></section>
  <section class="box"><h2>Bài học chuyên đề</h2><div>${group.map(lessonRow).join('')}</div></section>`+
@@ -143,12 +144,15 @@ export function view(a,b,c){switch(a){case 'book':return book(b);case 'lesson':r
 export function act(a,[x,y]){
  const el=$('#recall')
  if(a==='templates')return download('CSDL-II-Mau.sql',samples.map(([t,s])=>'-- '+t+'\n'+s).join('\nGO\n\n'))
+ if(a==='again'){el.value='';el.dispatchEvent(new Event('input'));el.focus();return}
  if(a==='reveal'){if(!el.value.trim())return toast('Thử trả lời trước khi xem đáp án nhé.');$('#answer').hidden=false}
- if(a==='mark'){const l=find(el.dataset.id);if(!el.value.trim())return;P.recall[l.id]={text:el.value,marked:true};submit(l,+x,el.value,l.answer,l.explain,'recall',true);refresh();toast(+x==='1'?'Đã ghi nhận lần tự ôn.':'Đã đưa vào sổ lỗi.')}
- if(a==='pick'){const [q,correct,why]=choices[x],ok=y===correct;$('#why'+x).innerHTML=note((ok?'Đúng. ':correct+' · ')+why,ok?'ok':'bad');submit({id:'case-'+x,skill:'general',prompt:q},+ok,y,correct,why)}
+ if(a==='mark'){const l=find(el.dataset.id);if(!el.value.trim()||$('#answer').hidden)return;P.recall[l.id]={text:el.value,marked:true};submit(l,+x,el.value,l.answer,l.explain,'recall',true);refresh();toast(+x===1?'Đã ghi nhận lần tự ôn.':'Đã đưa vào sổ lỗi.')}
+ if(a==='pick'){if($('#why'+x).hasChildNodes())return
+ for(const b of $$('button',$('#why'+x).closest('section')))b.disabled=true
+ const [q,correct,why]=choices[x],ok=y===correct;$('#why'+x).innerHTML=note((ok?'Đúng. ':correct+' · ')+why,ok?'ok':'bad');submit({id:'case-'+x,skill:'general',prompt:q},+ok,y,correct,why)}
 }
 export function mount(){
- const el=$('#recall');if(el)el.oninput=()=>{P.recall[el.dataset.id]={text:el.value.slice(0,5000)};save()}
+ const el=$('#recall');if(el)el.oninput=()=>{$('#answer').hidden=true;P.recall[el.dataset.id]={...P.recall[el.dataset.id],text:el.value.slice(0,5000),editing:true};$('#answer .row').innerHTML=markButtons();save()}
  const filter=()=>{
  let n=0
  for(const row of $$('.exercise,#flist>div')){

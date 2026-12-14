@@ -2,12 +2,12 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const dest='http://127.0.0.1:4316/'
-const browser=await chromium.launch()
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 try{
  const p=await browser.newPage({viewport:{width:1370,height:860}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- const go=async path=>{await p.goto(dest+'#'+path);await p.waitForFunction(h=>location.hash==='#'+h,path)}
+ const go=async path=>{await p.goto(dest+'#'+path);await p.waitForFunction(h=>location.hash==='#'+h,path.startsWith('quiz/one/')?'quiz/resume':path)}
  const click=async name=>p.getByRole('button',{name,exact:true}).first().click()
  await go('home')
  await p.getByRole('heading',{name:'Tổng quan học tập'}).waitFor()

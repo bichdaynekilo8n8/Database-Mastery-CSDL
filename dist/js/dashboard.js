@@ -2,35 +2,43 @@ import {P,E,$,$$,data,link,icon,topic,solo,page,button,badge,note,field,select,m
 import {fresh,restore,today,masteries,masteryText,normal,date,fmt,dueCards,plans} from './progress.js'
 const minutes=()=>Math.floor((P.time[today()]||0)/60)
 const solved=id=>P.events.some(e=>e.id===id&&e.score===1&&!e.assisted)
-const answered=id=>P.events.some(e=>e.id===id)
+const reviewed=id=>!!P.recall[id]?.marked
+const retryCount=()=>new Set(openErrors().filter(e=>find(e.id)?.type).map(e=>e.id)).size
 const openErrors=()=>P.errors.filter(e=>e.left>0)
 const due=()=>dueCards(P,data.cards)
 const totalScore=a=>Math.round(a.reduce((n,x,i)=>n+x*P.opt.weights[i]/100,0))
 function weak(a){return a.map((v,i)=>({k:names[i],w:P.opt.weights[i]*(1-v/100)})).sort((a,b)=>b.w-a.w)[0].k}
-function lessonTarget(k){const pool=data.lessons.filter(l=>l.skill===k);return pool.find(l=>!solved(l.id))||pool[0]||data.lessons[0]}
+function lessonTarget(k){const pool=data.lessons.filter(l=>l.skill===k);return pool.find(l=>!reviewed(l.id))||pool[0]||data.lessons[0]}
 export function dashboard(){
- const a=masteries(P),w=weak(a),done=data.lessons.filter(l=>answered(l.id)).length,todayMin=minutes(),last=P.reports[0],errors=openErrors()
- const chosen=find(P.last),start=chosen||lessonTarget(P.opt.priority||'trigger'),n=due().length
- const messages=['INSERTED, DELETED và cách tránh cập nhật nhầm nhiều dòng.','Nhận tham số và trả về một giá trị hoặc một bảng.','Phân biệt OUTPUT, RETURN và tập kết quả.','Chèn nhiều dòng đúng kiểu, đúng khóa, đúng ràng buộc.']
- const title=chosen?.title||'Hiểu cách Trigger hoạt động'
+ const a=masteries(P),w=weak(a),done=data.lessons.filter(l=>reviewed(l.id)).length,todayMin=minutes(),last=P.reports[0],errors=openErrors()
+ const chosen=find(P.last),focus=P.opt.priority||w,start=chosen||lessonTarget(focus)
+ const scheduled=due().filter(c=>P.cards[c.id]).length,retries=retryCount()
+ const quiz=P.quiz&&P.quiz.n<P.quiz.ids.length,study=P.study&&P.study.n<P.study.ids.length
+ const quick=focus!=='general'&&!chosen
+ const title=quiz?'Tiếp tục câu '+(P.quiz.n+1)+' / '+P.quiz.ids.length:quick?'Ôn nhanh '+skills[focus]:start.title
+ const description=quiz?'Câu trả lời đang làm đã được lưu. Bạn có thể tiếp tục ngay.':quick?'Thử thay dữ liệu, đoán kết quả rồi luyện 5 câu trọng tâm.':start.solution?'Viết T-SQL trên bộ dữ liệu mẫu.':start.tip
  const daily=totalScore(a)
  return page('Tổng quan học tập','Cơ sở dữ liệu II · 5505128',link(plans[P.opt.plan],'plan','btn','calendar-days'))+
  (P.exam?`<div class="box between"><strong>Đề đang làm · đồng hồ vẫn chạy</strong>${link('Quay lại đề','take','btn primary')}</div>`:'')+
  `<div class="home">
- <section class="hero"><div><small>${icon('book-open',17)} ${chosen?'Tiếp tục học':'Bài học gợi ý'} · ${chosen?E(skills[chosen.skill]):'Trigger Academy'}</small>
- <h2>${E(title)}</h2><p>${E(chosen?(chosen.prompt?'Thực hành viết T-SQL trên bộ dữ liệu mẫu.':'Ôn lại khái niệm và tự trả lời câu hỏi cuối bài.'):messages[0])}</p>
- ${link(chosen?'Tiếp tục học':'Bắt đầu học',url(start),'btn','play')}</div></section>
+ <section class="hero"><div><small>${icon('book-open',17)} ${quiz?'Phiên đang làm':chosen?'Bài gần nhất':'Gợi ý hôm nay'}</small>
+ <h2>${E(title)}</h2><p>${E(description)}</p>
+ ${link(quiz?'Tiếp tục làm bài':chosen?'Tiếp tục học':'Bắt đầu học',quiz?'quiz/resume':quick?'quick/'+focus:url(start),'btn','play')}</div></section>
  <section class="box dash"><div class="between"><h2>Tiến độ học</h2>${link('Chi tiết','stats','text')}</div>
  <div class="row"><div class="ring" style="--angle:${daily*3.6}deg"><b>${daily}%</b></div>
  <div class="stack tight"><strong>Mức thành thạo</strong><small>${P.events.length?masteryText(daily):'Chưa có lượt tự kiểm tra'}</small></div></div>
  <div class="numbers"><div><b>${done}/${data.lessons.length}</b><small>Bài đã ôn</small></div><div><b>${P.events.length}</b><small>Lượt luyện</small></div><div><b>${todayMin} phút</b><small>Hôm nay</small></div></div>
  </section></div>
+ <nav class="shortcuts" aria-label="Luyện tập nhanh">
+ ${rowLink('quiz/short','Luyện 5 câu','Chấm ngay từng câu','list-checks')}
+ ${rowLink(study?'cards/resume':due().length?'cards/due':'cards',study?'Tiếp tục lật thẻ':'Ôn thẻ',study?'Đang ở thẻ '+(P.study.n+1)+' / '+P.study.ids.length:scheduled?scheduled+' thẻ đến hạn':due().length?'Học thẻ mới':'Chọn bộ thẻ','gallery-vertical-end')}
+ ${rowLink(retries?'quiz/errors':'errors',retries?'Làm lại câu sai':'Sổ lỗi sai',retries?retries+' câu cần ôn':errors.length?errors.length+' lượt cần ôn':'Chưa có lỗi cần ôn','rotate-ccw')}
+ </nav>
  <div class="between"><h2>Chuyên đề trọng tâm</h2>${link('So sánh nhanh','compare','text','columns-2')}</div>
  <div class="quart">${names.slice(0,4).map((k,i)=>`<a class="box academy t${i}" href="#academy/${k}"><div class="between">${topic(k)}<span>${a[i]}%</span></div><div><h3>${skills[k]}</h3><p class="sub">${data.exercises.filter(e=>e.skill===k).length} bài thực hành</p></div>${meter(a[i])}</a>`).join('')}</div>
  <div class="home"><section class="box"><div class="between"><h2>Ôn tập hôm nay</h2>${link('Lộ trình','plan','text')}</div><div>
- ${P.quiz&&P.quiz.n<P.quiz.ids.length?rowLink('quiz/resume','Tiếp tục phiên luyện','Đã lưu câu đang làm','play'):''}
- ${rowLink('cards','Thẻ ghi nhớ',n+' thẻ mới hoặc đến hạn','gallery-vertical-end',badge('Flashcard'))}
- ${rowLink(errors.length?'errors':'quiz','Củng cố kiến thức',errors.length?errors.length+' lỗi cần ôn lại':'Luyện câu hỏi theo điểm yếu của cậu','list-checks',badge('Luyện tập'))}
+ ${rowLink('quick','Ôn nhanh 4 chuyên đề','Thử 12 tình huống có giải thích','timer')}
+ ${rowLink('syntax','Tập viết T-SQL','Từ điền từ khóa đến tự viết và bấm giờ','braces')}
  ${rowLink(last?'report/'+last.at:'exams',last?'Đề gần nhất: '+last.title:'Thử sức với đề mẫu',last?date(last.at)+' · '+scoreText(last):data.exams.length+' đề tự luyện có bấm giờ','clipboard-list',badge('Đề thi'))}
  </div></section>
  <section class="box"><div class="between"><h2>${P.events.length?'Cần củng cố':'Ưu tiên luyện'}</h2>${icon('target')}</div>
@@ -67,10 +75,10 @@ export function stats(){
 }
 export function errors(){
  const items=[...P.errors].sort((a,b)=>Number(!a.left)-Number(!b.left))
- return page('Sổ lỗi sai',openErrors().length+' lượt cần ôn · tự giảm khi làm đúng độc lập.',link('Luyện điểm yếu','quiz/mix','btn primary','target'))+
+ return page('Sổ lỗi sai',openErrors().length+' lượt cần ôn · làm đúng độc lập để giảm số lượt. Với bài tự chấm, bạn có thể tự xác nhận sau khi ôn.',retryCount()?link('Làm lại câu sai ('+retryCount()+')','quiz/errors','btn primary','rotate-ccw'):link('Luyện 5 câu','quiz/short','btn primary','target'))+
  (!items.length?Empty('Chưa có lỗi được ghi','Làm một phiên luyện để tìm phần còn yếu.',link('Bắt đầu','quiz','btn')):`<div class="row">${field('Nhóm lỗi',select('errorcat',[['','Tất cả'],...[...new Set(items.map(x=>x.category))].map(x=>[x,x])],''))}${field('Trạng thái',select('errstate',['Tất cả','Cần ôn','Đã ôn'],0))}</div>
  <div class="stack">${items.map(e=>{const obj=find(e.id),next=(obj?.solution?data.exercises:data.questions).find(i=>i.skill===e.skill&&i.id!==e.id&&!solved(i.id))
- return `<section class="box err" data-cat="${E(e.category)}" data-left="${+e.left}"><div class="between">${badge(e.category,e.left?'bad':'ok')}<small>${date(e.at)} · ${e.left?'Còn '+e.left+' lượt':'Đã ôn'}</small></div><h3 class="pre">${E(e.name)}</h3>${note(e.answer||'(Để trống)','bad')}<p class="pre">${E(e.why)}</p>${details('Đáp án tham khảo',note(e.expected))}<div class="row">${link('Làm lại',e.id.startsWith('case-')?'compare':e.id.startsWith('syntax-')?e.id.replaceAll('-','/'):url(obj),'btn primary')}${next?link('Bài tương tự',url(next),'btn'):''}</div></section>`}).join('')}</div>`)
+ return `<section class="box err" data-cat="${E(e.category)}" data-left="${+e.left}"><div class="between">${badge(e.category,e.left?'bad':'ok')}<small>${date(e.at)} · ${e.left?'Còn '+e.left+' lượt':e.manual?'Đã tự ôn':'Đã ôn'}</small></div><h3 class="pre">${E(e.name)}</h3>${note(e.answer||'(Để trống)','bad')}<p class="pre">${E(e.why)}</p>${details('Đáp án tham khảo',note(e.expected))}<div class="row">${link('Làm lại',e.id.startsWith('case-')?'compare':e.id.startsWith('syntax-')?e.id.replaceAll('-','/'):url(obj),'btn primary')}${next?link('Bài tương tự',url(next),'btn'):''}${e.left?button('Đã tự ôn','reviewed:'+P.errors.indexOf(e),'check'):''}</div></section>`}).join('')}</div>`)
 }
 const option=(k,label,options)=>field(label,select(k,options,P.opt[k]))
 const check=(k,label)=>`<label class="check"><input type="checkbox" name="${k}" ${P.opt[k]?'checked':''}>${E(label)}</label>`
@@ -97,11 +105,10 @@ export function mountDash(){
  form.oninput=()=>$('#weightTotal').textContent=sum()+'%'
  form.onsubmit=e=>{e.preventDefault();if(sum()!==100)return toast('Tổng tỷ trọng cần bằng 100%.')
   const o=P.opt
-  for(const k of Object.keys(o))if(k!=='weights'){const field=form.elements.namedItem(k);o[k]=typeof o[k]==='boolean'?field.checked:typeof o[k]==='number'?Number(field.value):field.value}
+  for(const k of Object.keys(fresh().opt))if(k!=='weights'){const field=form.elements.namedItem(k);o[k]=typeof o[k]==='boolean'?field.checked:typeof o[k]==='number'?Number(field.value):field.value}
   o.weights=names.map((s,i)=>Number(form['weight'+i].value));if(save())toast('Đã lưu cài đặt.');refresh()
  }
- $('#incoming').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>8e6)throw Error();const next=restore(await f.text())
- if(!confirm('Thay thế toàn bộ tiến độ hiện tại bằng bản sao lưu?'))return
+ $('#incoming').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>12300000)throw Error();const next=restore(await f.text())
  // Validate identifiers and restart only well-formed learning sessions.
  for(const r of next.reports.concat(next.exam?[next.exam]:[]))if(!Array.isArray(r.items)||r.items.some(i=>!find(i.id)||!Number.isFinite(i.points)))throw Error()
  if(next.quiz&&(!Array.isArray(next.quiz.ids)||next.quiz.ids.some(id=>!find(id)?.type)||!Number.isInteger(next.quiz.n)||!Array.isArray(next.quiz.results)))throw Error()
@@ -112,10 +119,16 @@ export function mountDash(){
   if(!Number.isFinite(r.start)||!r.items.length||r.items.length>15||r.items.some(i=>!find(i.id)?.type&&!find(i.id)?.solution||i.points<=0||i.points>10||i.score!=null&&(!Number.isFinite(i.score)||i.score<0||i.score>1)))throw Error()
   for(const i of r.items)if(i.machine&&(!Array.isArray(i.machine.tests)||!Array.isArray(i.machine.points)))throw Error()
  }
+ if(!confirm('Thay thế toàn bộ tiến độ hiện tại bằng bản sao lưu?'))return
  replace(next);refresh();toast('Đã nhập bản sao lưu.')
- }catch{toast('Tệp không hợp lệ. Tiến độ hiện tại được giữ nguyên.')}e.target.value=''}
+ }catch{toast('Không thể nhập. Kiểm tra tệp và dung lượng trống. Tiến độ hiện tại được giữ nguyên.')}finally{e.target.value=''}}
 }
-export function dashAction(a){
+export function dashAction(a,[id]){
+ if(a==='reviewed'){
+  const e=P.errors[id]
+  if(!e?.left)return
+  e.left=0;e.manual=true;save();refresh();return toast('Đã đóng lượt ôn này. Điểm số không thay đổi.')
+ }
  if(a==='backup')download('Database-Mastery-'+today()+'.json',JSON.stringify(P),'application/json')
  if(a==='load')$('#incoming').click()
 }

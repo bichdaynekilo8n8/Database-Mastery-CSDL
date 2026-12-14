@@ -11,13 +11,19 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
   const {request}=event, u=new URL(request.url)
   if(request.method!=='GET'||!u.href.startsWith(self.registration.scope))return
+  // Hash routes share the same cached document, including after an offline reload.
+  u.hash=''
+  if(request.mode==='navigate'&&u.search!=='?nocache')u.search=''
   if(u.href===self.registration.scope)u.pathname+='index.html'
   if(!paths.has(u.href))return
   const cached=()=>caches.open(key).then(c=>c.match(u.href))
   // Prefer fresh entry points and lesson data after a course update. Never cache API responses.
   if(/\.(?:js|css|html)$/.test(u.pathname)){
     event.respondWith(fetch(request,{cache:'no-cache'}).then(async r=>{
-      if(r.ok && !r.redirected){const c=await caches.open(key);await c.put(u.href,r.clone())}
+      if(!r.ok)return (await cached())||r
+      if(!r.redirected){
+        try{const c=await caches.open(key);await c.put(u.href,r.clone())}catch{/* Keep the network response if storage is full. */}
+      }
       return r
     }).catch(()=>cached()))
   }else event.respondWith(cached().then(hit=>hit||fetch(request)))

@@ -41,3 +41,44 @@ html.focus #nav{display:none}html.focus .layout{margin-left:0}html.focus #bar .m
 @media(max-width:790px){.home,.duo{grid-template-columns:minmax(0,1fr)}.quart{grid-template-columns:repeat(2,minmax(0,1fr))}.hero>div{max-width:60%}.hero:after{left:57%}.dash{display:grid;grid-template-columns:1fr 1fr;align-items:center}.dash .between{grid-column:1/-1}.numbers{border-top:none;padding:0}.dash .numbers{border-left:1px solid var(--line);padding-left:12px}#bar{height:62px;padding-inline:14px;gap:8px}#bar .tools{gap:2px}#bar .time{display:none}#main{padding:19px 16px 70px}.search kbd{display:none}.title>div:first-child{flex:1 1 100%}.row>.btn{flex-shrink:1}input,select,textarea{font-size:1rem!important}.box .row .field{flex:1 1 142px}.btn{padding-inline:11px}.flow>div{flex-basis:115px}}
 @media(max-width:550px){:root{--gap:14px}.hero{min-height:225px;padding:21px 17px}.hero>div{max-width:77%;gap:9px}.hero:after{left:65%;right:-6%;opacity:.78}.hero p{max-width:90%;font-size:.85rem}.hero small{font-size:.78rem}.hero h2{font-size:1.3rem}.dash{display:flex;align-items:stretch}.dash .row{gap:22px}.dash .numbers{border:0;border-top:1px solid var(--line);padding:11px 0 0}.ring{width:76px;height:76px}.ring b{width:63px;height:63px;font-size:1.15rem}.quart{gap:10px}.academy{padding:14px;gap:11px}.academy .sub{font-size:.81rem}.academy h3{font-size:1rem}.tile{width:38px;height:38px;border-radius:10px}.tile svg{width:21px}.title p{font-size:.87rem}.code pre{padding:12px}.item .badge{font-size:.75rem}#bar .search{padding-inline:9px;min-width:0}.cardface h2{font-size:1.14rem}.box{padding:15px}.box .box{padding:12px}.note{padding:12px}.title .row{gap:7px}.flow>div{padding:12px}.field{max-width:100%}.question{font-size:1.05rem}}
 @media print{#bar,#nav,.btn,.solo,.no-print,.title .row,#toast{display:none!important}.layout{margin:0}body,html[data-theme]{background:white;color:#111;--line:#bbb;--sub:#444;--ink:#111;--wash:white;--paper:white;color-scheme:light}.code,.code .between,.code small{background:white;color:#222}.code pre,td{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10pt}.code,.item,details,.keep{break-inside:avoid}.scroll{overflow:visible}#main,.box,.duo,.trio,.grid,.stack{display:block;padding:0;border:0}table{font-size:9pt}.box,h2,h3,details{margin-top:14px}}
+
+/* Short sessions and reading layout */
+.shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:var(--rad);background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.shortcuts .item{border:0;padding:16px 20px;gap:14px}
+.shortcuts .item+.item{border-left:1px solid var(--line)}
+.shortcuts .item:hover{background:var(--wash)}
+.shortcuts svg{box-sizing:content-box;padding:10px;border-radius:12px;background:var(--tint)}
+.shortcuts .item:nth-child(2) svg{color:var(--success);background:var(--okBg)}
+.shortcuts .item:nth-child(3) svg{color:var(--error);background:var(--badBg)}
+.text{display:inline-flex;gap:7px;align-items:center}
+#main:has(#responses),#main:has(.cardface),#main:has(#recall){max-width:1040px}
+#main:has(#responses) .box,#main:has(#recall) p{line-height:1.75}
+.quick .duo{align-items:start}
+.quick p{line-height:1.7;max-width:85ch}
+.quick .duo>:last-child{background:var(--wash);padding:18px;border-radius:12px}
+.quick .btn:not(.primary):hover{border-color:var(--accent)}
+.quick .note:not(.ok){background:var(--paper);color:var(--ink)}
+#reason:empty{display:none}
+#reason p{margin-top:12px;font-size:.91rem}
+.code pre code{font:inherit}
+.quick pre,.question,#trainer pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#main :is(input,select,button,textarea,summary,a){scroll-margin-top:84px}
+#main .choice:focus-within{outline:2px solid var(--accent)}
+html.focus.menu-open .shade{display:block;position:fixed;inset:0;background:#13183270;z-index:11}
+@media(max-width:790px){
+ .shortcuts .item{flex-direction:column;justify-content:start;gap:6px;text-align:center;padding:12px 4px;font-size:.86rem}
+ .shortcuts small{display:none}
+ .shortcuts svg{padding:7px}
+ .quick-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick .duo>:last-child{padding:12px}
+ .code pre{white-space:pre-wrap;overflow-wrap:anywhere}
+ .side>aside.box{grid-row:auto}
+ .hero:after{left:65%;opacity:.65}
+}
+@media(max-width:550px){
+ .hero>div{max-width:68%}
+ .hero:after{left:70%}
+ .hero p{max-width:100%}
+ .dash .row{flex-wrap:wrap;gap:12px}
+ #main:has(.shortcuts)>.home:first-of-type{gap:12px}
+}

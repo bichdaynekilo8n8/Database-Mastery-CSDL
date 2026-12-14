@@ -2,6 +2,15 @@
 
 Ứng dụng tiếng Việt để ôn học phần 5505128, dựa trên giáo trình tháng 06/2026 của ThS. Nguyễn Thị Hà Quyên, Trường Đại học Sư phạm Kỹ thuật, Đại học Đà Nẵng. **Chỉ dùng cho học tập cá nhân.** Gói này không kèm bản PDF nội bộ. Bài giảng có dẫn trang; ví dụ bổ sung, bài tập và đề luyện không phải đề thi chính thức.
 
+## Ôn nhanh trong một phiên ngắn
+
+1. Mở **Ôn nhanh** và chọn Trigger, Function, Procedure hoặc INSERT INTO. Mỗi chuyên đề có 3 tình huống. Đổi đầu vào, đoán kết quả rồi đọc giải thích. Đây là ví dụ có đáp án soạn sẵn.
+2. Chọn **Luyện 5 câu**. Cuối phiên, mở từng câu để xem bài làm, lời giải và giải thích. Chọn **Làm lại câu sai** để luyện đúng các câu vừa sai.
+3. Chọn **Tập viết SQL**, điền từ rồi xếp dòng. Khi sai, sửa đúng các vị trí được báo trước khi mở đáp án.
+4. Lần sau, **Trang chủ** cho phép tiếp tục câu đang làm, ôn thẻ đến hạn hoặc quay lại sổ lỗi. Trong từng chương giáo trình cũng có phiên 5 câu chấm ngay.
+
+Có thể dùng phím số 1–9 để chọn đáp án và Enter để kiểm tra hoặc sang câu tiếp. Với thẻ, dùng phím cách để lật và 1–4 để đánh giá. Đánh dấu **Đã tự ôn** trong sổ lỗi chỉ đóng một lượt ôn và giữ nguyên điểm. Cảnh báo từ **Rà soát** không làm giảm điểm.
+
 ## 1. Học ngay trên Windows
 
 1. Giải nén **toàn bộ** gói ZIP, không chạy trong cửa sổ xem ZIP.

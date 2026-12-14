@@ -2,12 +2,12 @@ import {$,$$,P,E,data,find,url,icon,button,link,solo,index,topics,names,skills,r
 import {today,clock} from './progress.js'
 import {dashboard,stats,errors,settings,plan,mountDash,dashAction} from './dashboard.js'
 const nav=[
- ['home','Trang chủ','house'],['book','Giáo trình','book-open'],['topics','Chuyên đề'],
+ ['home','Trang chủ','house'],['quick','Ôn nhanh','timer'],['book','Giáo trình','book-open'],['topics','Chuyên đề'],
  ...names.slice(0,4).map((k,i)=>['academy/'+k,(k==='insert'?'INSERT':skills[k])+' Academy',topics[i]]),
  ['practice','Luyện tập'],['lab','SQL Playground','square-terminal'],['syntax','Luyện cú pháp','braces'],['cards','Flashcard','gallery-vertical-end'],['quiz','Ngân hàng câu hỏi','list-checks'],['exams','Luyện đề','clipboard-list'],
  ['personal','Cá nhân'],['errors','Sổ lỗi sai','notebook-pen'],['sheet','Cheat Sheet','notebook-tabs'],['stats','Thống kê','chart-column']
 ]
-const groups={learn:['book','lesson','academy','practice','sheet','fn','compare'],sim:['sim'],train:['cards','quiz','syntax'],lab:['lab'],exam:['exams','take','report']}
+const groups={quick:['quick'],learn:['book','lesson','academy','practice','sheet','fn','compare'],sim:['sim'],train:['cards','quiz','syntax'],lab:['lab'],exam:['exams','take','report']}
 let plugin,serial=0,lock=false,active=Date.now()
 function shell(a,b){
  document.documentElement.dataset.theme=P.opt.theme
@@ -39,6 +39,7 @@ async function render(stay=false){
    main.innerHTML=markup||Empty('Không tìm thấy bài','Mở giáo trình để chọn bài khác.',link('Mở giáo trình','book','btn'))
    if(!stay){window.scrollTo(0,0);main.focus({preventScroll:true})}
    if(mod)await mod.mount?.(a,b,c,d);else mountDash()
+   if(stamp!==serial)return
    document.title=($('#main h1')?.textContent||'Học tập')+' · Database Mastery'
    tick(false)
  }catch(error){
@@ -46,14 +47,19 @@ async function render(stay=false){
    console.error(error)
  }
 }
+let searchIndex
 function search(){
+ searchIndex??=index.map(i=>{
+   const name=i.title||i.name||i.front||i.prompt||'',n=normal(name)
+   const all=n+' '+normal([skills[i.skill],i.source,i.syntax,i.concept,i.explain,i.goal,i.prompt,i.purpose,i.section,i.example,i.tip,i.mistake,i.check].join(' '))
+   return {i,name,n,all}
+ })
  const dialog=$('#finder')
  dialog.innerHTML=`<div class="row"><input type="search" autocomplete="off" class="grow" id="query" aria-label="Tìm kiếm" placeholder="Thử: inserted, điều kiện, khóa ngoại…">${solo('Đóng','dismiss','x')}</div><div id="matches"></div>`
  const q=$('#query')
  q.oninput=()=>{
  const term=normal(q.value),words=term.split(/\s+/),navHits=nav.filter(([k,n,i])=>i&&normal(n).includes(term)).map(([k,n,i])=>rowLink(k,n,'Chuyên mục',i))
- const candidates=index.map(i=>{const name=i.title||i.name||i.front||i.prompt||'',n=normal(name),all=n+' '+normal([skills[i.skill],i.source,i.syntax,i.concept,i.explain,i.goal,i.prompt,i.purpose,i.section,i.example].join(' '));return {name,i,ok:words.every(w=>all.includes(w)),score:n.includes(term)?2:all.includes(term)?1:0}})
- const hits=candidates.filter(x=>x.ok).sort((a,b)=>b.score-a.score)
+ const hits=term?searchIndex.filter(x=>words.every(w=>x.all.includes(w))).map(x=>({...x,score:x.n===term?4:x.n.startsWith(term)?3:x.n.includes(term)?2:x.all.includes(term)?1:0})).sort((a,b)=>b.score-a.score):[]
  $('#matches').innerHTML=navHits.join('')+hits.slice(0,40).map(({name,i})=>rowLink(url(i),name.slice(0,175),(i.solution?'Bài SQL':i.front?'Thẻ':i.concept?'Bài học':i.name?'Hàm':i.items?'Đề thi':'Câu hỏi')+' · '+(i.source||i.title))).join('')+(hits.length>40?'<small>Hiện 40 kết quả đầu. Thêm từ khóa để thu hẹp.</small>':'')||'<p>Không có kết quả phù hợp.</p>'
  }
  q.onkeydown=e=>{if(e.key==='Enter')$('#matches a')?.click()};q.oninput();dialog.showModal();q.focus()
@@ -66,17 +72,34 @@ document.addEventListener('click',async e=>{
  if(act==='menu')return document.documentElement.classList.toggle('menu-open')
  if(act==='search')return search()
  if(act==='dismiss')return $('#finder').close()
- if(act==='theme'||act==='focus'){if(act==='focus')P.opt.focus=!P.opt.focus;else P.opt.theme=P.opt.theme==='light'?'dark':'light';save();return render(true)}
- if(act==='star'){P.bookmarks=P.bookmarks.includes(args[0])?P.bookmarks.filter(x=>x!==args[0]):[args[0],...P.bookmarks];save();return refresh()}
+ if(act==='theme'||act==='focus'){
+   if(act==='focus')P.opt.focus=!P.opt.focus
+   else P.opt.theme=P.opt.theme==='light'?'dark':'light'
+   save()
+   const [page,section]=location.hash.slice(1).split('/')
+   shell(page||'home',section)
+   const pref=$('#prefs')?.elements.namedItem(act)
+   if(pref){if(act==='focus')pref.checked=P.opt.focus;else pref.value=P.opt.theme}
+   for(const el of $$('.CodeMirror')){
+     el.CodeMirror?.setOption('theme',P.opt.theme==='dark'?'midnight':'default')
+     el.CodeMirror?.refresh()
+   }
+   return}
+ if(act==='star'){
+   const id=args[0],on=!P.bookmarks.includes(id)
+   P.bookmarks=on?[id,...P.bookmarks]:P.bookmarks.filter(x=>x!==id)
+   save();b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',b.title=on?'Bỏ đánh dấu':'Đánh dấu')
+   b.innerHTML=icon(on?'bookmark-check':'bookmark');return
+ }
  if(act==='copy'||act==='download'){const s=$('code',b.closest('.code')).textContent;return act==='copy'?copy(s):download('Mastery.sql',s)}
  if(act==='print'){const closed=$$('details:not([open])');closed.forEach(el=>el.open=true);window.addEventListener('afterprint',()=>closed.forEach(el=>el.open=false),{once:true});return print()}
- if(!plugin)return dashAction(act)
+ if(!plugin)return dashAction(act,args)
  try{await plugin.act?.(act,args,b)}catch{toast('Thao tác chưa hoàn tất. Hãy kiểm tra và thử lại.')}
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')document.documentElement.classList.remove('menu-open')
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}
- if(e.target.closest('input,textarea,select,button,a,[contenteditable],.CodeMirror')||$('#finder').open)return
+ if(e.target.closest('input:not([type=radio],[type=checkbox]),textarea,select,button,a,summary,[contenteditable],.CodeMirror')||$('#finder').open)return
  if(e.key==='/'){e.preventDefault();search()}
  if(!e.metaKey&&!e.ctrlKey&&!e.altKey)plugin?.key?.(e)
 })
@@ -95,4 +118,3 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else
 setInterval(tick,1000)
 render()
 if('serviceWorker' in navigator&&window.isSecureContext&&location.search!=='?nocache')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Không bật được bộ nhớ đệm ngoại tuyến.'))
-

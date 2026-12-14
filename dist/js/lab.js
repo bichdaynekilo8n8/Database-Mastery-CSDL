@@ -112,7 +112,11 @@ export async function act(a,[i]){
  if(a==='filecode')return download(token+'.sql',all)
  if(a==='complete'){editor.focus();return editor.showHint()}
  if(a==='resetcode'){if(all!==first()&&!confirm('Khôi phục mã ban đầu? Bản hiện tại sẽ được lưu vào lịch sử.'))return;history(all,'Trước đặt lại');editor.setValue(first());output.innerHTML=note('Đã đặt lại. Lượt chạy tiếp theo khởi tạo từ dữ liệu gốc.');return}
- if(a==='restorecode'){if(P.history[i]?.id===token)editor.setValue(P.history[i].code);return}
+ if(a==='restorecode'){
+   const entry=P.history[i]
+   if(entry?.id===token&&entry.code!==all){history(all,'Trước khôi phục');editor.setValue(entry.code);output.replaceChildren()}
+   return
+ }
  if(!src.trim())return toast('Nhập SQL trước nhé.')
  if(a==='savecode'){history(all,'Nháp');if(save())toast('Đã thêm bản nháp vào lịch sử.');return}
  if(a==='selfsql'&&issue){submit(issue,0,all,issue.solution,issue.explanation,'manual',true);return toast('Đã thêm vào sổ lỗi sai.')}
@@ -120,21 +124,21 @@ export async function act(a,[i]){
  if(a==='lint'){
    const warnings=inspect(all);history(all,'Rà soát sơ bộ')
    output.innerHTML=note('Chỉ kiểm tra một số dấu hiệu, không biên dịch T-SQL.','highlight')+(warnings.length?warnings.map(x=>note(x,'bad')).join(''):note('Chưa thấy lỗi trong các mẫu đã kiểm tra.'))
-   if(warnings.length&&issue)submit(issue,0,all,issue.solution,warnings.join('\n'),'lint',true)
+   // Heuristic warnings are advice, never a graded attempt.
    return
  }
  if(!['run','grade'].includes(a))return
  if(!$('#'+a)||$('#'+a).disabled||busy)return toast('Chưa thể chạy. Kiểm tra trạng thái SQL Server.')
  busy=true;$('#run').disabled=true;if($('#grade'))$('#grade').disabled=true
- const ex=issue
+ const ex=issue,usedHelp=assisted
  output.innerHTML=note('Đang khởi tạo CSDL riêng và kiểm tra…')
  history(all,a==='run'?'Chạy SQL':'Chấm SQL')
  try{
   const r=await api(a,{id:ex?.id,schema:model.id,code:src})
-  if(a==='grade'){output.innerHTML=resultBox(r,ex);submit(ex,r.passed?1:Math.min(.99,r.score/100),src,ex.solution,r.tests.filter(t=>!t.pass).map(t=>t.message).join('\n'),'graded',assisted)}
+  if(a==='grade'){output.innerHTML=resultBox(r,ex);submit(ex,r.passed?1:Math.min(.99,r.score/100),src,ex.solution,r.tests.filter(t=>!t.pass).map(t=>t.message).join('\n'),'graded',usedHelp)}
   else output.innerHTML=results(r)
  }catch(e){
    output.innerHTML=note(e.message+' Không tính điểm.','bad')
-   if(ex&&/^SQL \d/.test(e.message))submit(ex,0,src,ex.solution,e.message,'sql-error',true)
+   // Execution failures have no rubric score.
  }finally{busy=false;if(output.isConnected){$('#run').disabled=false;if($('#grade'))$('#grade').disabled=false}}
 }

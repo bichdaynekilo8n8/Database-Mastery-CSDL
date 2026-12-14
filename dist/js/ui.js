@@ -40,7 +40,13 @@ export function save(){
  if(readFailure){toast('Dữ liệu cũ chưa đọc được. Hãy sao lưu phiên này trước khi thoát.');return false}
  try{const raw=JSON.stringify(P);if(raw.length>4100000)throw Error();localStorage.setItem(key,raw);return true}catch{toast('Không lưu được. Hãy xuất JSON ngay trong Cài đặt.');return false}
 }
-export function replace(p){readFailure=false;Object.assign(P,p);save()}
+export function replace(p){
+ const raw=JSON.stringify(p)
+ if(raw.length>4100000)throw Error('Bản sao lưu quá lớn.')
+ localStorage.setItem(key,raw)
+ readFailure=false
+ Object.assign(P,p)
+}
 export function submit(item,score,answer,expected,why,kind,assisted){
  record(P,item,score,answer,expected,why,kind,assisted);save()
  if(P.opt.sound)try{const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=score===1?660:330;g.gain.setValueAtTime(.03,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.15);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.2);o.onended=()=>ctx.close()}catch{}
