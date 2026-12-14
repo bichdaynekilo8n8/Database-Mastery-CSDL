@@ -3,13 +3,15 @@ import {clock,date,fmt,evaluate,shuffled,str} from './progress.js'
 import {inputFor,readAnswer,mixed} from './train.js'
 import {schemaView,api,sqlStatus,localOnly,createEditor,resultBox} from './lab.js'
 import {times} from './dashboard.js'
-const {exams,questions,exercises,schemas}=data
+const exams=[...data.papers,...data.exams]
+const {questions,exercises,schemas}=data
 const labels={general:'Lý thuyết',insert:'INSERT INTO',function:'Function',procedure:'Procedure',trigger:'Trigger',transaction:'Transaction'}
 const defaults={general:1,insert:1,function:1.5,procedure:1.5,trigger:3,transaction:2}
-const subject=q=>q?.tx?'Transaction':q?.solution?skills[q.skill]:'Lý thuyết'
+const written=q=>q.solution||q.tx||(q.ntbb&&q.type==='sql')
+const subject=q=>q?.ntbb?q.topic:q?.tx?'Transaction':q?.solution?skills[q.skill]:'Lý thuyết'
 function candidates(k){
  if(k==='transaction')return data.transactions.map(t=>t.write)
- if(k==='general')return questions.filter(q=>!q.tx&&!['essay','sql','match','order'].includes(q.type))
+ if(k==='general')return questions.filter(q=>!q.ntbb&&!q.tx&&!['essay','sql','match','order'].includes(q.type))
  return exercises.filter(q=>q.skill===k)
 }
 const parts=['Cú pháp, loại đối tượng','Tham số, cấu trúc','Nghiệp vụ','Xử lý biên']
@@ -82,7 +84,7 @@ function taking(){
  <h2 class="question">${E(q.prompt)}</h2>${schema?details('Dữ liệu · '+schema.title,schemaView(schema)+(q.setup||q.tests?.[0]?.setup?block(q.setup||q.tests[0].setup,'Chuẩn bị trước bài'):'')):''}
  ${s.hint&&q.hint?details('Gợi ý',note(q.hint)):''}
  ${q.tx?'<small>Viết SQL và ghi cách xử lý bằng chú thích. Sau khi nộp, tự đối chiếu theo bốn tiêu chí.</small>':''}
- <div id="exam-input" class="stack tight">${q.solution||q.tx?'<div class="editor"><textarea aria-label="Bài làm SQL"></textarea></div>':inputFor(q,i.a,i.mix)}</div>
+ <div id="exam-input" class="stack tight">${written(q)?'<div class="editor"><textarea aria-label="Bài làm SQL"></textarea></div>':inputFor(q,i.a,i.mix)}</div>
  <div class="between">${button('Câu trước','jump:'+(s.n-1),'','',!s.n?'disabled':'')}${s.n<s.items.length-1?button('Câu kế tiếp','jump:'+(s.n+1),'','primary'):button('Nộp bài','finish','send','primary')}</div>
  </section>`
 }
@@ -97,15 +99,15 @@ function report(at){
  if(!r)return Empty('Không tìm thấy bài đã nộp','Chọn báo cáo trong Thống kê.',link('Thống kê','stats','btn'))
  const weak=r.items.find(i=>i.score!==1),weakQ=weak&&find(weak.id)
  return page(r.title,date(r.at)+(r.auto?' · Tự nộp khi hết giờ':' · Đã nộp'),link('Chọn đề mới','exams','btn'))+summary(r)+
- (weakQ?rowLink(weakQ.tx?'transactions/'+weakQ.id.slice(-2):weakQ.solution?'practice/'+weakQ.skill:'quiz/chapter/'+weakQ.chapter,'Nên luyện tiếp: '+(weakQ.solution?skills[weakQ.skill]:weakQ.goal),weakQ.source,'target'):'')+
+ (weakQ?rowLink(weakQ.ntbb?'ntbb':weakQ.tx?'transactions/'+weakQ.id.slice(-2):weakQ.solution?'practice/'+weakQ.skill:'quiz/chapter/'+weakQ.chapter,'Nên luyện tiếp: '+(weakQ.solution?skills[weakQ.skill]:weakQ.goal),weakQ.source,'target'):'')+
  (r.items.some(i=>find(i.id)?.solution&&i.score==null)&&P.opt.mode!=='manual'&&localOnly()?`<div class="row">${button(checking?'Đang chấm…':'Chấm câu còn lại trên SQL Server','server:'+at,'database','primary',checking?'disabled':'')}</div>`:'')+
  r.items.map((i,j)=>{
  const q=find(i.id),earned=i.score==null?'Chưa chấm':fmt(i.score*i.points)+' / '+fmt(i.points)+' điểm'
  return `<section class="box" id="result-${j}"><div class="between"><h2>Câu ${j+1} · ${E(subject(q))}</h2>${badge(earned,i.score==null?'':i.score===1?'ok':'bad')}</div>
  <small>${E(i.method||'Chưa có kết quả máy')} · ${E(q.source)}</small><p class="pre">${E(q.prompt)}</p>
- ${q.solution||q.tx?block(i.a||'(Để trống)','Bài làm')+block(q.solution||q.answer,'Lời giải tham khảo'):note('Bài làm: '+(str(i.a)||'(Để trống)'))+note('Đáp án: '+str(q.answer),'highlight')}
+ ${written(q)?block(i.a||'(Để trống)','Bài làm')+block(q.solution||q.answer,'Lời giải tham khảo'):note('Bài làm: '+(str(i.a)||'(Để trống)'))+note('Đáp án: '+str(q.answer),'highlight')}
  ${note(q.explanation)}${i.feedback?note(i.feedback):''}${i.machine?resultBox(i.machine,q):''}
- ${i.score==null&&(!q.solution||P.opt.mode!=='server')?`<div class="stack tight"><h3>Đối chiếu thủ công</h3>${q.solution||q.tx?(q.rubric||[25,25,25,25]).map((x,k)=>`<label class="check"><input type="checkbox" name="self" value="${x}">${E(q.criteria?.[k]||parts[k])} · ${x}%</label>`).join(''):'<label class="check"><input type="checkbox" name="self" value="100">Đã đủ ý</label>'}
+ ${i.score==null&&(!q.solution||P.opt.mode!=='server')?`<div class="stack tight"><h3>Đối chiếu thủ công</h3>${written(q)?(q.rubric||[25,25,25,25]).map((x,k)=>`<label class="check"><input type="checkbox" name="self" value="${x}">${E(q.criteria?.[k]||parts[k])} · ${x}%</label>`).join(''):'<label class="check"><input type="checkbox" name="self" value="100">Đã đủ ý</label>'}
  <div>${button('Ghi điểm tự chấm','self:'+at+':'+j,'check')}</div></div>`:''}
  <div>${link('Làm lại câu này',url(q),'btn','refresh-cw')}${q.tx?link('Xem bài ghép','transactions/'+q.id.slice(-2),'btn soft'):''}</div></section>`
  }).join('')
@@ -159,7 +161,7 @@ export function mount(a){
   const meter=$('#main progress')
   if(meter)meter.value=100*ex.items.filter(item=>!blank(item.a)).length/ex.items.length
  }
- if(q.solution||q.tx)editor=createEditor($('textarea',el),schemas.find(m=>m.id===q.schema),i.a||'',s=>{if(s.length>16000)toast('Bài vượt 16.000 ký tự. Chỉ lưu 16.000 ký tự đầu tiên.');commit(s.slice(0,16000))})
+ if(written(q))editor=createEditor($('textarea',el),schemas.find(m=>m.id===q.schema),i.a||'',s=>{if(s.length>16000)toast('Bài vượt 16.000 ký tự. Chỉ lưu 16.000 ký tự đầu tiên.');commit(s.slice(0,16000))})
  else el.oninput=()=>commit(readAnswer(q,el))
  tick()
 }

@@ -18,7 +18,7 @@ export function dashboard(){
  const title=quiz?'Tiếp tục câu '+(P.quiz.n+1)+' / '+P.quiz.ids.length:quick?'Ôn nhanh '+skills[focus]:start.title
  const description=quiz?'Câu trả lời đang làm đã được lưu. Bạn có thể tiếp tục ngay.':quick?'Thử thay dữ liệu, đoán kết quả rồi luyện 5 câu trọng tâm.':start.solution?'Viết T-SQL trên bộ dữ liệu mẫu.':start.tip
  const daily=totalScore(a)
- return page('Tổng quan học tập','Cơ sở dữ liệu II · 5505128',link(plans[P.opt.plan],'plan','btn','calendar-days'))+
+ return page('Tổng quan học tập','Cơ sở dữ liệu II · 5505128',link('Luyện NTBB_5106','ntbb','btn primary','database')+link(plans[P.opt.plan],'plan','btn','calendar-days'))+
  (P.exam?`<div class="box between"><strong>Đề đang làm · đồng hồ vẫn chạy</strong>${link('Quay lại đề','take','btn primary')}</div>`:'')+
  `<div class="home">
  <section class="hero"><div><small>${icon('book-open',17)} ${quiz?'Phiên đang làm':chosen?'Bài gần nhất':'Gợi ý hôm nay'}</small>

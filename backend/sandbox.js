@@ -1,7 +1,9 @@
 import sql from 'mssql'
 import {randomBytes} from 'node:crypto'
 import {readFileSync,existsSync} from 'node:fs'
-import {exercises,schemas} from '../dist/data/practice.js'
+import {exercises,schemas as baseSchemas} from '../dist/data/practice.js'
+import {ntbb} from '../dist/data/ntbb-schema.js'
+const schemas=[ntbb,...baseSchemas]
 import {compare,aggregate} from './grade.js'
 import {batches,validate,InputError} from './policy.js'
 const hidden=JSON.parse(readFileSync(new URL('./hidden.json',import.meta.url),'utf8'))

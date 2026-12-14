@@ -1,9 +1,11 @@
 import icons from './icons.js'
 import * as course from '../data/curriculum.js'
 import {buildTransactions,withTransactions} from '../data/transactions.js'
+import {ntbb} from '../data/ntbb-schema.js'
+import {drills,papers,decisions} from '../data/ntbb.js'
 const transactions=buildTransactions(course.exercises)
-const data={...course,transactions,
- questions:[...course.questions,...transactions.flatMap(t=>[t.pick,t.write])],
+const data={...course,transactions,papers,schemas:[ntbb,...course.schemas],
+ questions:[...course.questions,...drills,...decisions,...transactions.flatMap(t=>[t.pick,t.write])],
  exams:withTransactions(course.exams,transactions)
 }
 import {skills,names,levels,restore,key,fresh,normal,record} from './progress.js'
@@ -26,7 +28,7 @@ export const block=(src,title='T-SQL',tools=true)=>`<div class="code"><div class
 export const table=(headers,rows)=>`<div class="scroll"><table><thead><tr>${headers.map(h=>'<th>'+E(h)+'</th>').join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr>${row.map(x=>'<td>'+(x===null?'<em>NULL</em>':E(x))+'</td>').join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}">Không có dòng nào</td></tr>`}</tbody></table></div>`
 export const details=(name,content,open=false)=>`<details ${open?'open':''}><summary>${E(name)}</summary><div class="detail">${content}</div></details>`
 export const Empty=(title,sub,more='')=>`<section class="box empty">${icon('book-open-check',34)}<h2>${E(title)}</h2><p>${E(sub)}</p>${more}</section>`
-export const index=[...data.lessons,...data.questions,...data.exercises,...data.cards,...data.functions,...data.exams]
+export const index=[...data.lessons,...data.questions,...data.exercises,...data.cards,...data.functions,...data.exams,...papers]
 export const byID=new Map(index.map(i=>[i.id,i]))
 export const find=id=>byID.get(id)
 export const url=i=>!i?'home':i.solution?'lab/'+i.id:i.front?'cards/one/'+i.id:i.syntax&&i.dialect?'fn/'+i.id:i.concept?'lesson/'+i.id:i.items?'exams/'+i.id:'quiz/one/'+i.id

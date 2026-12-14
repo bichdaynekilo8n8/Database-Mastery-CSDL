@@ -103,11 +103,12 @@ function quizView(b,c){
      startQuiz(pool,b==='short'?'mix':'linear',b==='short'?5:b==='retry'?pool.length:P.opt.count,b==='retry'?P.quiz.topic:'')
      return ''
    }
-   const filters={book:q=>q.id.startsWith('book-')&&q.chapter===+c,one:q=>q.id===c,chapter:q=>q.chapter===+c,level:q=>q.level===+c,skill:q=>q.skill===c,mix:()=>true}
+   const filters={modes:q=>q.id.startsWith('ntbb-mode-'),ntbb:q=>q.ntbb&&q.type==='single'&&q.schema==='ntbb',book:q=>q.id.startsWith('book-')&&q.chapter===+c,one:q=>q.id===c,chapter:q=>q.chapter===+c,level:q=>q.level===+c,skill:q=>q.skill===c,mix:()=>true}
    if(!Object.hasOwn(filters,b))return
    const pool=questions.filter(filters[b])
    if(!pool.length)return Empty('Không có câu phù hợp','Hãy chọn nhóm câu hỏi khác.',link('Chọn lại','quiz','btn'))
-   startQuiz(pool,b==='book'?'linear':P.opt.order,b==='book'?questions.length:P.opt.count);return ''
+   const full=['book','ntbb','modes'].includes(b)
+   startQuiz(pool,full?'linear':P.opt.order,full?pool.length:P.opt.count);return ''
  }
  const s=P.quiz
  if(!s?.ids.length)return Empty('Không có câu hỏi phù hợp','Hãy bỏ bớt bộ lọc.',link('Chọn lại','quiz','btn'))
@@ -115,7 +116,7 @@ function quizView(b,c){
  if(!q){
  const n=s.results.filter(x=>x===1).length,pct=fmt(n/s.ids.length*100),pass=n*100>=P.opt.pass*s.ids.length
  return page('Kết quả phiên học','Xem lại từng câu trước khi chuyển sang phần tiếp theo.')+
- `<section class="box"><h2>${n} / ${s.ids.length} câu đúng · ${pct}%</h2>${meter(pct)}${note(pass?'Đạt ngưỡng đã đặt.':'Chưa đạt ngưỡng '+P.opt.pass+'%. Xem lại những câu bên dưới.',pass?'ok':'bad')}<div class="row">${s.ids.every(id=>find(id)?.tx)?link('Học tiếp theo tình huống','transactions/'+s.ids.at(-1).slice(-2),'btn soft'):''}${n<s.ids.length?link('Làm lại '+(s.ids.length-n)+' câu sai','quiz/retry','btn primary','rotate-ccw'):''}${s.topic&&Object.hasOwn(guides,s.topic)?link('Tập viết '+skills[s.topic],'syntax/'+s.topic+'/2','btn soft','braces')+link('Xem lại ví dụ','quick/'+s.topic,'btn'):''}${link('Phiên mới','quiz','btn')}${link('Sổ lỗi sai','errors','btn')}</div></section>
+ `<section class="box"><h2>${n} / ${s.ids.length} câu đúng · ${pct}%</h2>${meter(pct)}${note(pass?'Đạt ngưỡng đã đặt.':'Chưa đạt ngưỡng '+P.opt.pass+'%. Xem lại những câu bên dưới.',pass?'ok':'bad')}<div class="row">${s.ids.every(id=>find(id)?.ntbb)?link('Về NTBB_5106','ntbb','btn primary'):''}${s.ids.every(id=>find(id)?.tx)?link('Học tiếp theo tình huống','transactions/'+s.ids.at(-1).slice(-2),'btn soft'):''}${n<s.ids.length?link('Làm lại '+(s.ids.length-n)+' câu sai','quiz/retry','btn primary','rotate-ccw'):''}${s.topic&&Object.hasOwn(guides,s.topic)?link('Tập viết '+skills[s.topic],'syntax/'+s.topic+'/2','btn soft','braces')+link('Xem lại ví dụ','quick/'+s.topic,'btn'):''}${link('Phiên mới','quiz','btn')}${link('Sổ lỗi sai','errors','btn')}</div></section>
  <section class="box"><h2>Xem lại bài làm</h2>${s.ids.map((id,i)=>{
    const q=find(id)
    return details((s.results[i]?'Đúng':'Cần ôn')+' · Câu '+(i+1)+' · '+q.prompt,
@@ -123,11 +124,11 @@ function quizView(b,c){
  }).join('')}</section>`
  }
  const result=s.results[s.n],settled=result!==undefined,revealed=settled||s.reveal
- return page('Câu '+(s.n+1)+' / '+s.ids.length,types[q.type]+' · '+levels[q.level]+' · '+(q.tx?'Trigger và Transaction':skills[q.skill]),bookmark(q.id)+link('Thoát và lưu','quiz','btn'))+meter((s.n+1)*100/s.ids.length)+
+ return page('Câu '+(s.n+1)+' / '+s.ids.length,types[q.type]+' · '+levels[q.level]+' · '+(q.ntbb?q.topic:q.tx?'Trigger và Transaction':skills[q.skill]),(q.ntbb?link('NTBB_5106','ntbb','btn','database'):'')+bookmark(q.id)+link('Thoát và lưu','quiz','btn'))+meter((s.n+1)*100/s.ids.length)+
  `<section class="box"><div class="between"><small>${E(q.source)}</small><small id="timer"></small></div><h2 class="question">${E(q.prompt)}</h2>
- ${q.tx&&q.type==='sql'?details('Lược đồ và dữ liệu mẫu',block(data.schemas.find(s=>s.id===q.schema).sql,'Khởi tạo')+(q.setup?block(q.setup,'Chuẩn bị thêm'):'')):''}
- <div id="responses" class="stack tight">${revealed?note('Câu trả lời của cậu: '+str(s.a)):inputFor(q,s.a,s.mix)}</div>
- ${revealed?`<div class="stack">${settled?note(result?'Chính xác.':'Cần xem lại.',result?'ok':'bad'):''}${q.tx&&q.type==='sql'?block(q.answer,'Đoạn gọi tham khảo'):note('Đáp án: '+str(q.answer),'highlight')}<p>${E(q.explanation)}</p><small>Mục tiêu · ${E(q.goal)}</small>${q.tx?link('Xem cả Trigger và Transaction','transactions/'+q.id.slice(-2),'text','book-open'):''}<div class="row">${settled?button(s.n===s.ids.length-1?'Xem kết quả':'Câu tiếp theo','nextquiz','play','primary'):button('Còn thiếu ý','judged:0','x')+button('Tự đối chiếu: đúng','judged:1','check','primary')}</div></div>`:`<div>${button(['essay','sql'].includes(q.type)?'Đối chiếu lời giải':'Kiểm tra','checkquiz','check','primary')}</div>`}</section>`
+ ${(q.ntbb||q.tx)&&q.type==='sql'?details('Lược đồ và dữ liệu mẫu',block(data.schemas.find(s=>s.id===q.schema).sql,'Khởi tạo')+(q.setup?block(q.setup,'Chuẩn bị thêm'):'')):''}
+ <div id="responses" class="stack tight">${revealed?q.ntbb&&q.type==='sql'?block(str(s.a),'Bài làm'):note('Câu trả lời của cậu: '+str(s.a)):inputFor(q,s.a,s.mix)}</div>
+ ${revealed?`<div class="stack">${settled?note(result?'Chính xác.':'Cần xem lại.',result?'ok':'bad'):''}${(q.ntbb||q.tx)&&q.type==='sql'?block(q.answer,'Lời giải tham khảo'):note('Đáp án: '+str(q.answer),'highlight')}<p>${E(q.explanation)}</p><small>Mục tiêu · ${E(q.goal)}</small>${q.tx?link('Xem cả Trigger và Transaction','transactions/'+q.id.slice(-2),'text','book-open'):''}<div class="row">${settled?button(s.n===s.ids.length-1?'Xem kết quả':'Câu tiếp theo','nextquiz','play','primary'):button('Còn thiếu ý','judged:0','x')+button('Tự đối chiếu: đúng','judged:1','check','primary')}</div></div>`:`<div>${button(['essay','sql'].includes(q.type)?'Đối chiếu lời giải':'Kiểm tra','checkquiz','check','primary')}</div>`}</section>`
 }
 function gradeQuiz(score,assisted=false){
  const s=P.quiz,q=find(s.ids[s.n]);if(!q||s.results[s.n]!==undefined)return
