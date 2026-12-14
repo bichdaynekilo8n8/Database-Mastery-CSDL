@@ -1,0 +1,24 @@
+const paths=new Set(files.map(f=>new URL(f,self.registration.scope).href))
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(key)
+  await cache.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))
+  await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(x=>x.startsWith('dbm-')&&x!==key).map(x=>caches.delete(x)))
+  await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+  const {request}=event, u=new URL(request.url)
+  if(request.method!=='GET'||!u.href.startsWith(self.registration.scope))return
+  if(u.href===self.registration.scope)u.pathname+='index.html'
+  if(!paths.has(u.href))return
+  const cached=()=>caches.open(key).then(c=>c.match(u.href))
+  // Prefer fresh entry points and lesson data after a course update. Never cache API responses.
+  if(/\.(?:js|css|html)$/.test(u.pathname)){
+    event.respondWith(fetch(request,{cache:'no-cache'}).then(async r=>{
+      if(r.ok && !r.redirected){const c=await caches.open(key);await c.put(u.href,r.clone())}
+      return r
+    }).catch(()=>cached()))
+  }else event.respondWith(cached().then(hit=>hit||fetch(request)))
+})

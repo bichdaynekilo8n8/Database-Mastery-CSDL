@@ -1,0 +1,9 @@
+source/
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+*.tar.gz
+__pycache__/

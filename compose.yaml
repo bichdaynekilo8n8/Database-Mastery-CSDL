@@ -1,0 +1,33 @@
+name: dbm-personal-lab
+services:
+  labdb:
+    hostname: dbmlab
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA:?Read the Microsoft SQL Server EULA first}
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${DBM_ADMIN_SECRET:?Generate a fresh random lab secret}
+      MSSQL_MEMORY_LIMIT_MB: 2048
+    networks: [isolated]
+    mem_limit: 3g
+    cpus: 2.0
+    pids_limit: 512
+    security_opt: [no-new-privileges:true]
+  app:
+    build: .
+    environment:
+      DBM_SANDBOX: isolated-developer
+      DBM_ADMIN_SECRET: ${DBM_ADMIN_SECRET:?Generate a fresh random lab secret}
+    depends_on: [labdb]
+    ports: ["127.0.0.1:4317:4317"]
+    networks: [isolated,local]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+networks:
+  isolated:
+    internal: true
+  local: {}

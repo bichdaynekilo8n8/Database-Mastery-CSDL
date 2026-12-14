@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 280" fill="none">
+<defs>
+ <linearGradient id="db"><stop stop-color="#8d75ff"/><stop offset=".28" stop-color="#dbd7ff"/><stop offset=".53" stop-color="#a598ff"/><stop offset=".94" stop-color="#7358ee"/><stop offset="1" stop-color="#baa9ff"/></linearGradient>
+ <linearGradient id="cap" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#faf9ff"/><stop offset="1" stop-color="#b3a1ff"/></linearGradient>
+ <linearGradient id="chip" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#7164ec"/><stop offset="1" stop-color="#4639bd"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#b2a4ff" stop-opacity=".75"/><stop offset="1" stop-color="#7a58ff" stop-opacity="0"/></radialGradient>
+ <g id="layer"><path d="M-70 0v28a70 27 0 0 0 140 0V0" fill="url(#db)" stroke="#dcdbff"/><ellipse rx="70" ry="27" fill="url(#cap)" stroke="#f3f1ff" stroke-width="1.5"/><path d="M-63 20q22 16 47 16" stroke="#fff" opacity=".45" stroke-width="2"/><circle cx="37" cy="36" r="3.2" fill="#81ffd7"/><circle cx="48" cy="32" r="3.2" fill="#96f8ff"/></g>
+ <path id="plate" d="M168 121q12-6 24 0l100 50q12 6 0 12l-100 50q-12 6-24 0L68 183q-12-6 0-12Z"/>
+ <g id="dot"><circle r="4" fill="#a4feeb"/><circle r="9" stroke="#a4feeb" opacity=".4"/></g>
+</defs>
+<circle cx="180" cy="140" r="158" fill="url(#glow)"/>
+<g stroke="#b9b1fe" stroke-linejoin="round">
+ <path d="m30 183 49-24-38-19m127 63-85 43-48-24m191-8 65 32 60-30M227 92l76-38 47 23m-64 92 66-33m-61 45 78-38M15 70l89 44M69 28l48 24-34 17 47 23" stroke-width="1.2"/>
+ <path d="m38 220 59-30m172-72 26 14 51-26M118 256l62-31 95 48M90 86 24 119" stroke-dasharray="4 5"/>
+</g>
+<use href="#dot" x="41" y="140"/><use href="#dot" x="84" y="246"/><use href="#dot" x="301" y="55"/><use href="#dot" x="291" y="246"/><use href="#dot" x="69" y="28"/>
+<use href="#plate" y="15" fill="#412aa7" stroke="#9382ff" stroke-width="1.4"/>
+<use href="#plate" y="8" fill="#9682ff" stroke="#c9c2ff" stroke-width="1.4"/>
+<use href="#plate" fill="url(#chip)" stroke="#d9ceff" stroke-width="1.4"/>
+<ellipse cx="180" cy="174" rx="75" ry="32" fill="#31219d"/>
+<use href="#layer" x="180" y="138"/><use href="#layer" x="180" y="100"/><use href="#layer" x="180" y="62"/>
+<ellipse cx="180" cy="62" rx="56" ry="20" fill="#9d90fa" stroke="#f6f6ff"/>
+<ellipse cx="180" cy="63" rx="48" ry="16" fill="url(#cap)"/>
+<g stroke-linejoin="round">
+ <g transform="translate(242 96) skewY(-18)"><rect width="64" height="47" y="7" rx="10" fill="#3d2fb6" stroke="#9b9bff"/><rect width="64" height="47" rx="10" fill="url(#chip)" stroke="#e1ddff" stroke-width="1.7"/><path d="M20 16l-9 8 9 8m24-16 9 8-9 8m-16 4 8-24" stroke="#f1f1ff" stroke-width="4" stroke-linecap="round"/></g>
+ <g transform="translate(50 108) skewY(24)"><rect width="49" height="48" x="-4" y="3" rx="8" fill="#4330a8" stroke="#9687ff"/><rect width="49" height="48" rx="8" fill="url(#chip)" stroke="#dfd9ff" stroke-width="1.4"/><rect x="9" y="11" width="31" height="26" rx="3" stroke="#bafff5" stroke-width="2"/><path d="M9 19h31m-31 9h31M19 19v18" stroke="#bafff5" stroke-width="2"/></g>
+</g>
+</svg>
